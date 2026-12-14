@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "oli-and-pi",
+  "version": "0.1.0",
+  "description": "A Codex workflow for answering code questions and taking changes from spec to ship.",
+  "repository": "https://github.com/victor-capriles/oli-and-pi",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Oli & Pi"
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "oli-and-pi",
+  "interface": {
+    "displayName": "Oli & Pi"
+  },
+  "plugins": [
+    {
+      "name": "oli-and-pi",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
