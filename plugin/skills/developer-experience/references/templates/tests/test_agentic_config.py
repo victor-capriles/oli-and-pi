@@ -33,10 +33,10 @@ class TestLoadRepoEntries:
         """Each entry becomes a RepoEntry keyed by repo name."""
         config_path = _write_config(
             tmp_path,
-            "repos:\n  example-api: { path: /repos/example-api, conda_env: example-env, base_branch: dev }\n",
+            "repos:\n  example-api: { path: /repos/example-api, base_branch: dev }\n",
         )
 
-        assert load_repo_entries(config_path) == {"example-api": RepoEntry(Path("/repos/example-api"), "example-env", "dev")}
+        assert load_repo_entries(config_path) == {"example-api": RepoEntry(Path("/repos/example-api"), "dev")}
 
     def test_missing_file_raises(self, tmp_path: Path) -> None:
         """A missing file is a config error."""
@@ -50,11 +50,11 @@ class TestLoadRepoEntries:
         with pytest.raises(AgenticConfigError, match="my-repo"):
             load_repo_entries(config_path)
 
-    def test_up_hint_names_folder_and_env(self) -> None:
-        """The start command activates the entry's env in the entry's folder."""
-        entry = RepoEntry(Path("/repos/example-api"), "example-env", "dev")
+    def test_up_hint_points_to_repo_startup_instructions(self) -> None:
+        """Startup guidance names the checkout and defers to the repo instructions."""
+        entry = RepoEntry(Path("/repos/example-api"), "dev")
 
-        assert entry.up_hint() == "in /repos/example-api run: conda activate example-env && poetry run inv up"
+        assert entry.up_hint() == f"follow the documented startup instructions in {entry.path}"
 
 
 class TestCheckAgenticConfig:
@@ -62,7 +62,7 @@ class TestCheckAgenticConfig:
 
     def test_missing_entry_fails_with_skill_hint(self, tmp_path: Path) -> None:
         """A required repo without an entry fails and points to the skill."""
-        config_path = _write_config(tmp_path, "repos:\n  a: { path: /a, conda_env: a, base_branch: dev }\n")
+        config_path = _write_config(tmp_path, "repos:\n  a: { path: /a, base_branch: dev }\n")
 
         result, entries = check_agentic_config(("a", "b"), config_path)
 

@@ -28,7 +28,7 @@ Build an approved plan one task at a time. Each task ends with its tests passing
 ## Step 1: Prepare
 
 1. Read the repository's `AGENTS.md`, README, or task configuration for its format, lint, test, and local-run commands.
-2. Use the project's documented environment. If it uses the shared cross-repository setup, read `agentic-config` and select the configured environment.
+2. Use the project's documented environment. If it uses the shared cross-repository setup, use `agentic-config` to locate related checkouts.
 3. If the repository has a readiness check such as `inv doctor`, run it. Report blocking failures and include actionable warnings in the task report.
 
 ## Step 2: Branch

@@ -14,8 +14,8 @@ SERVICE_URL = "http://localhost:8001/api/"
 HEALTH_URL = "http://localhost:8001/health_check"
 REQUIRED = doctor.Dependency("example-api", "example-api", "EXAMPLE_API_URL", "tool calls")
 OPTIONAL = doctor.Dependency("example-agent", "example-agent", "AGENT_URL", "agent questions", required=False)
-REQUIRED_ENTRY = RepoEntry(Path("/repos/example-api"), "example-env", "dev")
-OWN_ENTRY = RepoEntry(PROJECT_ROOT, "myenv", "dev")
+REQUIRED_ENTRY = RepoEntry(Path("/repos/example-api"), "dev")
+OWN_ENTRY = RepoEntry(PROJECT_ROOT, "dev")
 
 
 class TestCheckLangfuse:
@@ -73,17 +73,17 @@ class TestCheckLangfuse:
 class TestCheckDependency:
     """Tests for the per-dependency status check."""
 
-    def test_required_down_uses_the_given_status_and_names_the_start_command(
+    def test_required_down_reports_the_status_and_startup_guidance(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """A required service that is down reports the caller's status and the command from the config."""
+        """A required service that is down reports the caller's status and startup guidance."""
         monkeypatch.setenv("EXAMPLE_API_URL", SERVICE_URL)
         with mock.patch.object(doctor, "is_healthy", return_value=False):
             result = doctor.check_dependency(REQUIRED, {"example-api": REQUIRED_ENTRY}, CheckStatus.FAIL)
 
         assert (result.status, result.detail) == (CheckStatus.FAIL, f"not running at {HEALTH_URL}")
         assert result.hint == (
-            "needed for tool calls; in /repos/example-api run: conda activate example-env && poetry run inv up"
+            f"needed for tool calls; follow the documented startup instructions in {REQUIRED_ENTRY.path}"
         )
 
     def test_optional_down_only_warns_and_points_to_the_skill(self, monkeypatch: pytest.MonkeyPatch) -> None:
