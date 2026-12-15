@@ -6,9 +6,21 @@ Bring a bug report, a rough feature idea, or a piece of code you’re trying to 
 
 You can ask a quick question or take a change all the way through planning, building, review, and shipping. The bundle includes 20 skills that help keep changes focused, code readable, and tests tied to the behavior you care about.
 
+Oli & Pi draws inspiration from Stripe’s blueprint for building software with agents, Addy Osmani’s development workflow, some skills from Lauren Tan's pstack. However, I've adapted the workflow to try and minimize token usage as it doesn't invoke by itself any type of loops, swarms, exhaustive reviews nor different paths for the same task.
+
+Another aspect I took into account is that Oli checks in with the developer so it makes it a back and forth interaction but it can also be instructed to carry a task on their own.
+
 ## Requirements
 
-Start with the coding assistant you already use. Oli & Pi works with Codex, Claude Code, and GitHub Copilot. Set up the client you plan to use, then follow its install steps below. For Copilot, you can use the Copilot harness in VS Code or the Copilot CLI.
+Start with the coding assistant you already use. Oli & Pi works with:
+
+- Codex,
+- Claude Code,
+- and GitHub Copilot.
+
+Set up the client you plan to use, then follow its install steps below.
+
+For Copilot, you can use the Copilot harness in VS Code or the Copilot CLI.
 
 ## Install
 
@@ -37,7 +49,11 @@ Start a new Claude Code session and try `/oli-and-pi:oli /ask How is this repo o
 
 ### GitHub Copilot
 
-In VS Code, select the **Copilot** harness in Chat or the Agents window. Open **Customizations**, then use **Browse ? Configure Marketplaces** to add `victor-capriles/oli-and-pi`. Find `oli-and-pi` in that marketplace and install it.
+In VS Code, select the **Copilot** harness in Chat or the Agents window.
+
+- Open **Customizations**,
+- then use **Browse → Configure Marketplaces** to add `victor-capriles/oli-and-pi`.
+- Find `oli-and-pi` in that marketplace and install it.
 
 From Copilot CLI, install the same package directly from GitHub.
 
@@ -80,11 +96,42 @@ Start a new session or run `/reload-plugins` to load the updated plugin.
 
 ### GitHub Copilot
 
-In VS Code, open **Customizations ? Plugins** and select **Check for and Apply Updates**. For a CLI install, run the command below and start a fresh session.
+In VS Code, open **Customizations → Plugins** and select **Check for and Apply Updates**. For a CLI install, run the command below and start a fresh session.
 
 ```sh
 copilot plugin update oli-and-pi
 ```
+
+## Contributing
+
+If you find a bug or have an idea for Oli & Pi, open an issue or pull request and tell us what you were trying to do.
+
+### Branches
+
+Start from `main` and name the branch after the change, such as `fix/clarify-pi-setup` or `docs/install-notes`.
+
+### Commits
+
+Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) with a short, imperative subject, like
+- `fix: clarify Pi setup`.
+- Use `feat:` for features,
+- `fix:` for fixes,
+- `docs:` for documentation, and
+- `chore:` for maintenance.
+
+### Pull requests
+
+Keep each PR focused on one change. Describe what changed, why it matters, and how you checked it.
+
+- For skill changes, include a sample prompt and what happened.
+- For installation changes, list the clients you tested.
+- When usage changes, update the README.
+
+PRs need to meet these standards before they can be merged.
+
+## Make it your own
+
+Clone Oli & Pi to experiment locally or fork it to keep your own version on GitHub. Add skills for the work you do often, rewrite a workflow step to fit your projects, or use Oli & Pi as the starting point for your own plugin.
 
 ## License
 
