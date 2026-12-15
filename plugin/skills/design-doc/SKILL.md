@@ -58,7 +58,7 @@ Every design doc starts with a status line directly under the title:
 
 ## Location and Naming
 
-- Look for an existing design-doc folder first (for example `docs/design_docs/` or `.github/guides/`). Create one only when the repository has none, and follow the repository's existing documentation layout.
+- Look for an existing design-doc folder first (for example `docs/design_docs/`). Create one only when the repository has none, and follow the repository's existing documentation layout.
 - Name files `<topic>.md`. When the approach changes substantially, create `<topic>-v2.md` instead of rewriting history, mark the old doc `Superseded by <topic>-v2`, and link both ways.
 - Search for an existing doc on the same topic before creating a new one.
 
