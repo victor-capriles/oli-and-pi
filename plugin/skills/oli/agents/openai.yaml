@@ -4,4 +4,4 @@ interface:
   default_prompt: "Use $oli for this work item, idea, design document, or project question."
 
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true
