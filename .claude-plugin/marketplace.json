@@ -1,0 +1,13 @@
+{
+  "name": "oli-and-pi",
+  "description": "Install Oli & Pi and its shared coding workflow skills.",
+  "owner": {
+    "name": "Oli & Pi contributors"
+  },
+  "plugins": [
+    {
+      "name": "oli-and-pi",
+      "source": "./plugin"
+    }
+  ]
+}
