@@ -6,9 +6,9 @@ Bring a bug report, a rough feature idea, or a piece of code you’re trying to 
 
 You can ask a quick question or take a change all the way through planning, building, review, and shipping. The bundle includes 20 skills that help keep changes focused, code readable, and tests tied to the behavior you care about.
 
-Oli & Pi draws inspiration from Stripe’s blueprint for building software with agents, Addy Osmani’s development workflow, some skills from Lauren Tan's pstack. However, I've adapted the workflow to try and minimize token usage as it doesn't invoke by itself any type of loops, swarms, exhaustive reviews nor different paths for the same task.
+Oli & Pi draws inspiration from Stripe’s blueprint for building software with agents, Addy Osmani’s development workflow, and some skills from Lauren Tan's pstack. However, I've adapted the workflow to try and minimize token usage as it doesn't invoke by itself any type of loops, swarms, exhaustive reviews nor different paths for the same task.
 
-Another aspect I took into account is that Oli checks in with the developer so it makes it a back and forth interaction but it can also be instructed to carry a task on their own.
+Another aspect I took into account is that Oli checks in with the developer so it makes it a back and forth interaction but it can also be instructed to carry a task on it's own.
 
 ## Requirements
 
