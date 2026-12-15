@@ -1,0 +1,11 @@
+{
+  "name": "oli-and-pi",
+  "displayName": "Oli & Pi",
+  "version": "0.1.0",
+  "description": "Engineering workflows for answering code questions and taking changes from spec to ship.",
+  "author": {
+    "name": "Oli & Pi contributors"
+  },
+  "repository": "https://github.com/victor-capriles/oli-and-pi",
+  "license": "MIT"
+}
