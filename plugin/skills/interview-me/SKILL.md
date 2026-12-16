@@ -38,7 +38,7 @@ Never ask what you can read. Gather the source and the surrounding context befor
 |---|---|
 | Work item | Use `issue-tracking` to identify the relevant connected Codex plugin and read the supplied item. |
 | GitHub issue or PR | Use the connected GitHub plugin. If the read is unavailable, ask for the relevant description or diff. |
-| Langfuse trace ID | Follow the `langfuse-observability` trace-reading reference and use the project's trace command or an export. Ask for the ID or source repository when needed. |
+| Trace ID | Follow [telemetry](../telemetry/SKILL.md) and use the project's trace command, configured backend integration, or an export. Ask for the ID or source repository when needed. |
 | Project documentation | Use `docs-reader` to open a local document or read through the relevant connected Codex plugin. |
 | Chat, email, or meeting notes | Read the supplied text or use the connected plugin for the named source when available. |
 | Idea in chat | The conversation itself |

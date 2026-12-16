@@ -4,6 +4,8 @@ Langfuse supports multiple observation types so traces can communicate intent, n
 
 ## Available Types
 
+See the [Langfuse observation types reference](https://langfuse.com/docs/observability/features/observation-types) for the supported types.
+
 | Type | Use it for |
 | --- | --- |
 | `event` | Discrete events in a trace that do not need to represent a duration |

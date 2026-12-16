@@ -37,7 +37,7 @@ Bad, split by activity:
 ```
 1. Implement deterministic mapping
 2. Test deterministic mapping
-3. Add Langfuse to deterministic mapping
+3. Add tracing to deterministic mapping
 4. Implement AI mapping
 ```
 
@@ -63,14 +63,14 @@ Use this format for every task:
 - [ ] 1. <outcome, not activity>
       Done when: <observable check>
       Verify: <test command or manual check>
-      Trace: <what the Langfuse trace must show after the test request>
+      Trace: <what the project's trace must show after the test request>
       Depends on: <task numbers or "none">
       Files: <likely files>
 ```
 
 Done when describes what someone can observe, not the code that was written. Verify names the exact command or check that proves it.
 
-Trace is optional. Add it when the task changes what happens during a real request and the project can capture a trace. Describe the observable expectation, for example `Trace: the checkout workflow calls the inventory service with the selected item ID`. The `incremental-build` skill runs the project's test request and checks the trace against this line.
+Trace is optional. Add it when the task changes what happens during a real request and the project can capture a trace. Describe the observable expectation, for example `Trace: the checkout workflow calls the inventory service with the selected item ID`. The `incremental-build` skill runs the project's test request and checks the trace using the project's configured tools.
 
 ## Step 4: Order and Checkpoint
 

@@ -2,6 +2,8 @@
 
 Choose the narrowest pattern that matches the thing you want to record. The goal is to make traces readable without adding unnecessary ceremony.
 
+See [Langfuse instrumentation](https://langfuse.com/docs/observability/sdk/instrumentation) for the SDK patterns.
+
 ## 1. `@observe` decorator
 
 **When:** Tracing an entire function or method boundary — inputs, outputs, timing, and errors — without changing the function's internal logic.

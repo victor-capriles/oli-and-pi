@@ -21,7 +21,7 @@ Read the relevant command file before sending Pi. The `commands/` folder beside 
 ## Start step
 
 - `/ask`, a request to explain existing code, a documentation link, or a question about project docs → ask. Offer spec if the developer wants to act on the answer.
-- Ticket, issue, Langfuse trace ID, or idea → spec.
+- Ticket, issue, trace ID, or idea → spec.
 - An explicit release-notes request → use `release-notes` with the developer's repository and release scope.
 - Design doc with status `Accepted` and no Build Steps → plan.
 - Design doc with unticked Build Steps → build.

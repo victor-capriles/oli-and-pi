@@ -56,7 +56,7 @@ Copy from [templates](./templates/):
 4. **Add `/health_check`** to the server. It must return HTTP 200 with `{"status": "ok"}`, without auth.
 5. **Add `.local/` to `.gitignore`.** PID and log files go there.
 6. **Declare direct dependencies** through the project's dependency manager. The Invoke tasks use `invoke`, the registry reader uses `pyyaml`, and the default environment loader uses `python-dotenv`. For projects that use Langfuse, include `langfuse>=5.3.0,<6`, `httpx`, the trace reader, and its tests.
-7. **Langfuse session ID** (projects that trace): use the project's request or conversation identifier as the Langfuse session ID. Propagate it to participating services when the workflow spans more than one process. Load `langfuse-observability` for instrumentation patterns.
+7. **Langfuse session ID** (projects that trace): use the project's request or conversation identifier as the Langfuse session ID. Propagate it to participating services when the workflow spans more than one process. Use [telemetry](../../../telemetry/SKILL.md) for Langfuse instrumentation patterns.
 8. **Remove every `TEMPLATE:` marker** once its spot is filled in: `grep -rn "TEMPLATE:"` must return nothing.
 9. **Write the AGENTS.md sections** below.
 10. **Agentic config entry:** ask the developer to load the `agentic-config` skill and add this repo. Never write the developer's config without asking.

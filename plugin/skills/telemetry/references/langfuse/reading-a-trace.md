@@ -1,7 +1,12 @@
 # Reading a Trace
 
-Get the trace with the repo's `inv trace --trace <id>` (or `--session <id>`). Without
-`inv trace`, ask the developer for a JSON export path. Never ask for Langfuse keys in chat.
+Use the repository's documented trace command with the trace or session ID. It may
+be an Invoke task, Make target, or package script. If the command is unavailable,
+use a configured integration that can open the trace or ask for a JSON export path.
+Keep Langfuse keys in the project environment. When using the SDK directly, check
+the installed version and the matching Langfuse API documentation.
+
+See [export a trace or session](https://langfuse.com/faq/all/export-single-trace-or-session) for JSON downloads and the [Observations API v2 reference](https://langfuse.com/docs/api-and-data-platform/features/public-api#v2) for API reads.
 
 ## 1. Map it
 

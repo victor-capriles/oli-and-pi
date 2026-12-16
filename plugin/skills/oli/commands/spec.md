@@ -1,6 +1,6 @@
 ---
 description: "Turn a request into a confirmed intent and, when the work needs one, a design doc proposal. Stops for approval."
-argument-hint: "Work item, GitHub issue or PR, Langfuse trace ID, project document, pasted message, or rough idea"
+argument-hint: "Work item, GitHub issue or PR, trace ID, project document, pasted message, or rough idea"
 ---
 
 Run the spec step on the request given with this command. Do not plan tasks or write code.
