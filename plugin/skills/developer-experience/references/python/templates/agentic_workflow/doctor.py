@@ -1,7 +1,7 @@
 """Doctor checks for this repo's local developer workflow.
 
-``inv doctor`` checks the Python version, locked dependencies, local config,
-Git state, and the health of configured services. It checks Langfuse when
+``inv doctor`` checks the project environment, local config, Git state, and the
+health of configured services. It checks Langfuse when
 tracing variables are present. ``inv up`` uses the dependency checks before
 starting this repository's server.
 
@@ -12,6 +12,7 @@ servers and never prints secret values.
 """
 
 import os
+import platform
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -22,11 +23,8 @@ from .agentic_config import SETUP_HINT, RepoEntry, check_agentic_config, check_g
 from .workflow import (
     CheckResult,
     CheckStatus,
-    check_locked_dependencies,
-    check_python_version,
     health_url_for,
     is_healthy,
-    read_required_python,
 )
 
 if TYPE_CHECKING:
@@ -136,11 +134,11 @@ def check_langfuse() -> CheckResult:
 
 
 def check_dependency(dependency: Dependency, entries: dict[str, RepoEntry], down_status: CheckStatus) -> CheckResult:
-    """Check whether a service this repo calls is healthy; hint with the command that starts it if not.
+    """Check whether a service this repo calls is healthy; point to its startup instructions if needed.
 
     Args:
         dependency: Service to check.
-        entries: Agentic config entries, used to name the folder and env that start it.
+        entries: Agentic config entries used to find the dependency's checkout.
         down_status: Status when a required service is unset or down; optional ones always WARN.
 
     Returns:
@@ -180,20 +178,34 @@ def run_up_checks(project_root: Path) -> list[CheckResult]:
     return [check_dependency(dependency, entries, CheckStatus.FAIL) for dependency in DEPENDENCIES]
 
 
+def check_project_environment(project_root: Path) -> list[CheckResult]:
+    """Report the current interpreter and the project's dependency checks.
+
+    TEMPLATE: extend this function with the project's read-only checks when it
+    has a declared Python version or a way to verify its dependencies.
+    """
+    return [
+        CheckResult("python", CheckStatus.PASS, f"running {platform.python_version()}"),
+        CheckResult(
+            "dependencies",
+            CheckStatus.WARN,
+            "project dependency check is not configured",
+            f"see the local setup instructions in {project_root}",
+        ),
+    ]
+
+
 def run_doctor_checks(project_root: Path) -> list[CheckResult]:
     """Run every doctor check in order.
 
     Args:
-        project_root: Repository root containing pyproject.toml, poetry.lock, and ``.env``.
+        project_root: Repository root.
 
     Returns:
         One result per check, in the order they should be printed.
     """
     load_dotenv_file(project_root)
-    results = [
-        check_python_version(read_required_python(project_root / "pyproject.toml")),
-        check_locked_dependencies(project_root),
-    ]
+    results = check_project_environment(project_root)
     if any(os.getenv(name) for name in LANGFUSE_ENV_VARS):
         results.append(check_langfuse())
     config_result, entries = check_agentic_config(required_repos())

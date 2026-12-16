@@ -1,12 +1,12 @@
 # Local Run For AI Agents
 
-Give every service repo the same local commands, so an AI agent can verify a change end to end without asking how to start anything:
+Use these tasks in Python service repos that use Invoke. Run them in the project environment, using an activated environment, `uv run --no-sync inv`, or `poetry run inv` as appropriate.
 
 ```bash
-poetry run inv doctor      # is this machine ready? PASS/WARN/FAIL lines, each problem with a next step
-poetry run inv up          # start this repo's server in the background; wait until healthy
-poetry run inv down        # stop what `inv up` started
-poetry run inv trace --session <id>   # read the Langfuse trace of a request (repos that trace)
+inv doctor      # report readiness and actionable failures
+inv up          # start this service in the background and wait until healthy
+inv down        # stop the process managed by inv up
+inv trace --session <id>   # for projects that use Langfuse
 ```
 
 Send the test request through the entry point affected by the change. Use the calling app for integration behavior and the documented direct endpoint for service behavior. For projects that trace, use the session ID returned by that request to inspect its trace.
@@ -33,7 +33,7 @@ Copy from [templates](./templates/):
 |---|---|---|
 | [workflow.py](./templates/agentic_workflow/workflow.py) | `agentic_workflow/` | Checks and output format, plus starting, probing and stopping the server. Generic; do not edit. |
 | [agentic_config.py](./templates/agentic_workflow/agentic_config.py) | `agentic_workflow/` | Reads `~/.config/agentic/config.yaml` and checks git state. Generic; do not edit. |
-| [doctor.py](./templates/agentic_workflow/doctor.py) | `agentic_workflow/` | The repo's doctor checks and dependency list. Fill in the `TEMPLATE:` spots. |
+| [doctor.py](./templates/agentic_workflow/doctor.py) | `agentic_workflow/` | The repo's environment checks and service dependencies. Fill in the `TEMPLATE:` spots. |
 | [trace_reader.py](./templates/agentic_workflow/trace_reader.py) | `agentic_workflow/` | `inv trace` logic. Only for repos that trace to Langfuse. |
 | [__init__.py](./templates/agentic_workflow/__init__.py) | `agentic_workflow/` | Package marker. |
 | [tasks_local_run.py](./templates/tasks_local_run.py) | merge into `tasks.py` | The `doctor`, `up`, `down` and `trace` tasks and the server spec. |
@@ -46,6 +46,7 @@ Copy from [templates](./templates/):
 1. **Copy** the files above. Add `agentic_workflow` to the paths the repo's ruff, mypy and coverage settings check, and set `pythonpath = ["."]` under `[tool.pytest.ini_options]` so the tests can import it.
 2. **Fill in `doctor.py`:**
    - `THIS_REPO`: the repo's name in the agentic config (last part of its git remote URL).
+   - `check_project_environment()`: add the project's read-only Python version or dependency checks if it has them. Return a `CheckResult` for each check. The default reports the current Python version and warns that dependency verification is unconfigured.
    - `DOTENV_OVERRIDE`: the `override` value of the app's own `load_dotenv` call. Use `False` when the app does not choose one.
    - `DEPENDENCIES`: add one entry for each service the repo calls. Mark it `required=False` when only specific features use it. If the service URL is stored in project configuration, use that configuration in `check_dependency`.
    - `load_app_secrets()`: use the app's loader when the project needs one for tracing. The default uses the project's environment.
@@ -54,11 +55,24 @@ Copy from [templates](./templates/):
 3. **Fill in `tasks.py`:** set `SERVER_NAME`, `SERVER_PORT` (see [Choosing the port](#choosing-the-port)), the server command, and how the port is forced (`extra_env` or a CLI argument). Use `TRACE_FILE_PREFIX = "<repo>-trace-"`. Keep the repo's typed `task` wrapper if it has one.
 4. **Add `/health_check`** to the server. It must return HTTP 200 with `{"status": "ok"}`, without auth.
 5. **Add `.local/` to `.gitignore`.** PID and log files go there.
-6. **Declare direct dependencies** for the selected templates in `pyproject.toml`: `pyyaml`, `python-dotenv`, `invoke`, and `langfuse` for projects using trace commands. Include the trace reader and its tests only when the project uses them.
+6. **Declare direct dependencies** through the project's dependency manager. The Invoke tasks use `invoke`, the registry reader uses `pyyaml`, and the default environment loader uses `python-dotenv`. Include `langfuse`, the trace reader, and its tests when the project uses Langfuse.
 7. **Langfuse session ID** (projects that trace): use the project's request or conversation identifier as the Langfuse session ID. Propagate it to participating services when the workflow spans more than one process. Load `langfuse-observability` for instrumentation patterns.
 8. **Remove every `TEMPLATE:` marker** once its spot is filled in: `grep -rn "TEMPLATE:"` must return nothing.
 9. **Write the AGENTS.md sections** below.
 10. **Agentic config entry:** ask the developer to load the `agentic-config` skill and add this repo. Never write the developer's config without asking.
+
+For a Poetry project, the existing lockfile check is available as an opt-in. Import these helpers in `doctor.py` and use them in the project environment check.
+
+```python
+from .workflow import check_locked_dependencies, check_python_version, read_required_python
+
+
+def check_project_environment(project_root: Path) -> list[CheckResult]:
+    return [
+        check_python_version(read_required_python(project_root / "pyproject.toml")),
+        check_locked_dependencies(project_root),
+    ]
+```
 
 ## Rules
 
@@ -69,7 +83,7 @@ Copy from [templates](./templates/):
   - doctor WARNs when one is down, because unit tests run without it;
   - `inv up` FAILs before starting anything when one is down.
 - **Optional dependencies:** always WARN, never FAIL. They need no config entry; the hint suggests adding one.
-- **`inv up` starts only this repo.** Hints name the folder and conda env that start each dependency, taken from the agentic config.
+- **`inv up` starts only this repo.** Dependency hints use the registry to point to each checkout's documented startup instructions.
 - **No secrets in output.** Checks report variable names and error types, never values. Langfuse debug logging stays off.
 - **Do not install, fetch or switch branches.** Doctor reports wrong envs and git state; the developer fixes them.
 
@@ -88,7 +102,7 @@ Put the port in `SERVER_PORT` and force it in `inv up` through the variable or a
 
 Every repo with a local run documents it in `AGENTS.md` with these sections, in this order. Keep each one short and command-first:
 
-1. **Setup:** conda env, `poetry install` command.
+1. **Setup.** Show how to prepare the project environment, install dependencies, and run Invoke in it.
 2. **Run:** `inv doctor`, `inv up`, `inv down`, the port, where logs go (`.local/<name>.log`).
 3. **Depends on:** each dependency, required or optional, and the repo that starts it.
 4. **Environment:** which `.env` keys matter (names only) and how secrets load.
@@ -101,10 +115,20 @@ Every repo with a local run documents it in `AGENTS.md` with these sections, in 
 ## Validation
 
 ```bash
-poetry run inv check-quality
-poetry run inv test
-poetry run inv doctor     # every FAIL explained; WARNs understood
-poetry run inv up && poetry run inv up && poetry run inv down   # STARTED, ALREADY RUNNING, STOPPED
+inv check-quality
+inv test
+inv doctor
+inv up
+inv up
 ```
 
-Then exercise the documented request on the local service or through its caller. For projects with tracing, check that the resulting trace contains the affected steps.
+Use the project's documented invocation for each command. Stop and diagnose a failure before continuing. Expect `STARTED` on the first `up` and `ALREADY RUNNING` on the second.
+
+Exercise the documented request while the service is running, either directly or through its caller. For projects with tracing, check that the resulting trace contains the affected steps. Then stop the service and verify that cleanup can be repeated.
+
+```bash
+inv down
+inv down
+```
+
+Expect `STOPPED` on the first `down` and `NOT RUNNING` on the second. Verify that a required service being offline blocks startup.

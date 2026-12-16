@@ -124,11 +124,11 @@ def show_trace(c: Context, session: str = "", trace: str = "") -> None:
         traces = trace_reader.fetch_traces(trace_reader.create_langfuse_api(), session, trace)
     except trace_reader.TraceError as e:
         raise Exit(
-            f"FAIL trace: {e}\n     -> run `poetry run inv doctor`, and check that the request reached the server",
+            f"FAIL trace: {e}\n     -> run the project's doctor task and check that the request reached the server",
             code=1,
         ) from e
     except Exception as e:  # Langfuse SDK raises transport and API errors without a shared base type
-        raise Exit(f"FAIL trace: {type(e).__name__}\n     -> run `poetry run inv doctor`", code=1) from e
+        raise Exit(f"FAIL trace: {type(e).__name__}\n     -> run the project's doctor task", code=1) from e
     lines, flagged = trace_reader.render_map(traces, os.getenv("LANGFUSE_HOST", ""))
     path = trace_reader.write_temp_file(trace_reader.traces_to_json(traces), TRACE_FILE_PREFIX)
     print("\n".join(lines))

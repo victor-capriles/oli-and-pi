@@ -94,11 +94,11 @@ class TestCheckPythonVersion:
         assert check_python_version("3.12.7", current="3.12.7").status is CheckStatus.PASS
 
     def test_different_version_fails_with_hint(self) -> None:
-        """A different running version fails and tells the reader not to install."""
+        """A different running version fails with a hint to follow project setup."""
         result = check_python_version("3.12.7", current="3.11.9")
 
         assert result.status is CheckStatus.FAIL
-        assert "do not install" in result.hint
+        assert result.hint == "follow the project's documented environment setup"
 
     def test_range_constraint_is_not_enforced(self) -> None:
         """A range constraint passes because only exact pins are enforced."""

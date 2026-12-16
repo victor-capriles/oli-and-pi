@@ -40,10 +40,7 @@ HEALTH_TIMEOUT_SECONDS = 2.0
 POLL_INTERVAL_SECONDS = 0.5
 STOP_TIMEOUT_SECONDS = 10.0
 LOG_TAIL_LINES = 20
-WRONG_ENV_HINT = (
-    "ask the developer which env to activate, or to run `poetry install` if this is the right env; "
-    "do not install packages yourself"
-)
+WRONG_ENV_HINT = "follow the project's documented environment setup"
 
 
 class CheckStatus(str, Enum):

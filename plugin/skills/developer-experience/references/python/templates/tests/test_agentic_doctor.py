@@ -122,8 +122,10 @@ class TestCheckDependency:
 class TestRunChecks:
     """Tests for check ordering, skipping, and the up checks."""
 
-    def test_order_and_skips_without_tracing_and_config(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """Skip tracing and Git checks when their respective configuration is absent."""
+    def test_order_without_lockfile_tracing_or_registry(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The default doctor runs without package manager files or tracing configuration."""
         for name in doctor.LANGFUSE_ENV_VARS:
             monkeypatch.delenv(name, raising=False)
         config_failure = CheckResult("agentic config", CheckStatus.FAIL, f"no entry for {doctor.THIS_REPO}")
@@ -137,7 +139,7 @@ class TestRunChecks:
                 doctor, "check_dependency", return_value=CheckResult("example-api", CheckStatus.WARN, "")
             ),
         ):
-            results = doctor.run_doctor_checks(PROJECT_ROOT)
+            results = doctor.run_doctor_checks(tmp_path)
 
         langfuse_check.assert_not_called()
         git_check.assert_not_called()
@@ -148,6 +150,8 @@ class TestRunChecks:
             "git",
             "example-api",
         ]
+        assert results[1].status is CheckStatus.WARN
+        assert results[1].detail == "project dependency check is not configured"
         assert (results[2].status, results[3].status) == (CheckStatus.FAIL, CheckStatus.WARN)
 
     def test_configured_tracing_is_checked(self, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -170,16 +174,20 @@ class TestRunChecks:
     def test_doctor_loads_env_like_the_app_and_warns_on_dependencies(self) -> None:
         """`.env` is loaded with the app's override, git uses the base branch, and dependencies only warn."""
         config_ok = CheckResult("agentic config", CheckStatus.PASS, "config.yaml")
+        env_failure = CheckResult("dependencies", CheckStatus.FAIL, "project environment is out of sync")
         with (
             mock.patch.object(doctor, "DEPENDENCIES", (REQUIRED,)),
+            mock.patch.object(doctor, "check_project_environment", return_value=[env_failure]) as environment_check,
             mock.patch.object(doctor, "load_dotenv") as load_env,
             mock.patch.object(doctor, "LANGFUSE_ENV_VARS", ()),
             mock.patch.object(doctor, "check_agentic_config", return_value=(config_ok, {doctor.THIS_REPO: OWN_ENTRY})),
             mock.patch.object(doctor, "check_git_state", return_value=CheckResult("git", CheckStatus.PASS, "")) as git,
             mock.patch.object(doctor, "check_dependency") as dependency_check,
         ):
-            doctor.run_doctor_checks(PROJECT_ROOT)
+            results = doctor.run_doctor_checks(PROJECT_ROOT)
 
+        environment_check.assert_called_once_with(PROJECT_ROOT)
+        assert results[0] == env_failure
         load_env.assert_called_once_with(PROJECT_ROOT / ".env", override=doctor.DOTENV_OVERRIDE)
         git.assert_called_once_with(PROJECT_ROOT, "dev")
         assert dependency_check.call_args.args[2] is CheckStatus.WARN
