@@ -1,6 +1,6 @@
 ---
 name: agentic-config
-description: "Resolve a repository's base branch or manage the optional local config for projects that use the shared cross-repository workflow. The config records checkout paths, Conda environments, and base branches."
+description: "Resolve a repository's base branch or manage the optional local config for projects that use the shared cross-repository workflow. The config records checkout paths and base branches."
 ---
 
 # Agentic config
@@ -11,14 +11,10 @@ For projects that use the shared local workflow, keep `~/.config/agentic/config.
 repos:
   <entry>:                 # last part of the repo's git remote URL
     path: <absolute path>  # repo root as seen by this runtime
-    conda_env: <env>       # base when the repo needs no env of its own
     base_branch: <branch>  # the project's chosen integration branch
 ```
 
-Every field must be a non-empty string: the repos' config readers reject the whole file when
-any entry has `null`, an empty value, or a missing or commented-out field. For a repo with no
-Python dependencies to install (a Go repo, or one that only runs standard-library scripts),
-use `conda_env: base`.
+Both fields must be non-empty strings. The config reader rejects entries with missing, null, or empty values.
 
 ## Resolve the base branch
 
@@ -28,15 +24,16 @@ Read this configuration only if it exists or the repository expects it. A repo w
 
 ## Boundaries
 
-- **Always:** ask the developer for every value; show the file after writing it.
-- **Ask first:** creating a conda env; replacing an existing entry.
-- **Never:** clone a repo; fetch, pull, or switch branches; run `poetry lock`; write tokens,
-  passwords, or ports into the file.
+- **Always:** Ask the developer for every value and show the file after writing it.
+- **Ask first:** before replacing an existing entry.
+- Use existing checkouts and refs. Keep tokens, passwords, and ports in the project's own settings.
 
 ## 1. Load
 
+Check whether `~/.config/agentic/config.yaml` exists using the current shell.
+
 ```bash
-mkdir -p ~/.config/agentic && cat ~/.config/agentic/config.yaml 2>/dev/null || echo "MISSING"
+cat ~/.config/agentic/config.yaml 2>/dev/null || echo "MISSING"
 ```
 
 - Exists: show it and ask: add, change, or remove an entry?
@@ -44,7 +41,7 @@ mkdir -p ~/.config/agentic && cat ~/.config/agentic/config.yaml 2>/dev/null || e
 
 ## 2. Ask, one repo at a time
 
-Ask for: folder path, conda env name (or `base` if the repo needs none), base branch.
+Ask for the folder path and base branch.
 
 ## 3. Check the folder
 
@@ -59,25 +56,11 @@ git -C <path> remote get-url origin
   `https://github.com/example/example-api.git` → `example-api`.
 - Entry name already in the file with another path: ask which one to keep.
 
-## 4. Check the conda env
+## 4. Check the project setup
 
-```bash
-conda env list | awk '{print $1}' | grep -qx '<env>' && echo EXISTS || echo MISSING
-```
-
-Skip this check for `base`.
-
-`MISSING`: tell the developer, ask for the name of the new env, confirm, then run:
-
-```bash
-conda create -n <env> python=<project-python-version>
-conda activate <env> && pip install poetry
-cd <path> && conda activate <env> && poetry install
-```
-
-- When the repo's `README.md` or `AGENTS.md` gives its own install command, use it instead of
-  plain `poetry install`, e.g. `poetry install --with checks,dev,commits`.
-- `poetry install` says the lock file is out of date: stop and ask.
+When the task needs to run commands in the checkout, follow the project's setup instructions in
+`AGENTS.md`, the README, or its local development guide. If a necessary environment detail is unclear,
+ask the developer.
 
 ## 5. Check the base branch
 
@@ -94,11 +77,13 @@ git -C <path> branch -r
 
 ## 6. Write and show
 
-Write the whole file, keeping every other entry unchanged, then:
+Use the current shell to create the config directory if needed.
 
 ```bash
-cat ~/.config/agentic/config.yaml
+mkdir -p ~/.config/agentic
 ```
+
+Write the whole file, keeping every other entry unchanged. Read it back using the current shell and show the result.
 
 Example result:
 
@@ -106,18 +91,12 @@ Example result:
 repos:
   example-app:
     path: /home/user/projects/example-app
-    conda_env: example-app
     base_branch: main
   example-api:
     path: /home/user/projects/example-api
-    conda_env: example-api
     base_branch: main
 ```
 
 ## Next
 
-Point the developer to each repo's checks:
-
-```bash
-cd <path> && conda activate <env> && poetry run inv doctor
-```
+Point the developer to each repo's documented readiness check when it provides one.

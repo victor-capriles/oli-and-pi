@@ -1,6 +1,6 @@
 ---
 name: incremental-build
-description: "Use when building an approved plan task by task: after a task-planning plan is approved, when a design doc has Build Steps with unticked tasks, or when the user says \"build it\", \"start building\", \"next task\", or runs /build. Implements one task at a time with its unit tests, runs the repo's format, lint, and test tasks, checks the Langfuse trace when the task has a Trace: line, commits once per task, and stops with a report when blocked."
+description: "Use when building an approved plan task by task: after a task-planning plan is approved, when a design doc has Build Steps with unticked tasks, or when the user says \"build it\", \"start building\", \"next task\", or runs /build. Implements one task at a time with its unit tests, runs the repo's format, lint, and test tasks, checks the project's trace when the task has a Trace: line, commits once per task, and stops with a report when blocked."
 ---
 
 # Build
@@ -28,7 +28,7 @@ Build an approved plan one task at a time. Each task ends with its tests passing
 ## Step 1: Prepare
 
 1. Read the repository's `AGENTS.md`, README, or task configuration for its format, lint, test, and local-run commands.
-2. Use the project's documented environment. If it uses the shared cross-repository setup, read `agentic-config` and select the configured environment.
+2. Use the project's documented environment. If it uses the shared cross-repository setup, use `agentic-config` to locate related checkouts.
 3. If the repository has a readiness check such as `inv doctor`, run it. Report blocking failures and include actionable warnings in the task report.
 
 ## Step 2: Branch
@@ -40,7 +40,7 @@ Already on a branch made for this work → stay on it.
 ## Step 3: Build One Task
 
 1. Read the task: Done when, Verify, Trace, Depends on, Files. Unclear → Blocked, with a question.
-2. Load [Engineering principles](../engineering-principles/SKILL.md) before changing code. Use [Python](../python/SKILL.md) for Python changes and [TypeScript](../typescript/SKILL.md) for TypeScript or TSX changes. Load both for a mixed change and use `langfuse-observability` when changing Langfuse tracing.
+2. Load [Engineering principles](../engineering-principles/SKILL.md) before changing code. Use [Python](../python/SKILL.md) for Python changes and [TypeScript](../typescript/SKILL.md) for TypeScript or TSX changes. Load both for a mixed change and use [telemetry](../telemetry/SKILL.md) when changing tracing.
 3. For an explicit test-first request or a bug with a focused test or executable reproduction, load [Focused TDD](../tdd/SKILL.md) before editing the production code. Follow it through the before-and-after check.
 4. Implement the code and tests using the repository's conventions. Change only what the task needs. Keep a "noticed but not touching" list for anything else.
 
@@ -56,7 +56,7 @@ Fix and rerun on failure. Still failing after 2 attempts → Blocked, with the l
 
 1. Start the project's required services in dependency order using its documented local commands. Record which processes you start, and stop those processes if startup fails.
 2. Send the documented test request through the entry point affected by the change. Record the trace or session ID.
-3. Read the trace using the project's command or the available export. When the project provides `inv trace`, use `inv trace --session <id>` for a session and read the reported map and relevant detail.
+3. Use [telemetry](../telemetry/SKILL.md) to read the trace through the project's documented command, configured backend integration, or available export.
 4. Compare the trace with the `Trace:` line. ERROR or WARNING steps are not failures by themselves: a downstream agent can fail for reasons outside the task. Judge each one against the task.
 5. Remove the temporary trace file produced by the check, if any, and stop the servers you started. Perform the same cleanup if a check fails.
 

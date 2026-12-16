@@ -1,0 +1,4 @@
+.local/
+coverage/
+dist/
+pnpm-lock.yaml

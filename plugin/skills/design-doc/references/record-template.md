@@ -2,6 +2,8 @@
 
 Use this template in record mode, after implementation. Start from the proposal when one exists: keep its Problem, Goal, and Out of scope sections, and add the sections below. Remove sections that do not apply and add others the feature needs, such as "Performance Impact" or "Security Considerations".
 
+When filling in the template, use actual project file paths and label each code block with the language of its snippet.
+
 ````markdown
 # [Feature Name]
 
@@ -49,8 +51,8 @@ We combine:
 
 [Provide a concrete example or analogy to make it clear]
 
-```python
-# Code snippet showing the key pattern
+```text
+[Code snippet showing the key pattern]
 ```
 
 [Explain the benefit of this approach]
@@ -61,8 +63,8 @@ We combine:
 
 **Implementation**: [Where this lives in the codebase]
 
-```python
-# Key data structures or classes
+```text
+[Key data structures or classes]
 ```
 
 **Functions:**
@@ -88,8 +90,8 @@ We combine:
 
 **Implementation**: [Class/method signature]
 
-```python
-# Key implementation code
+```text
+[Key implementation code]
 ```
 
 #### [Issue/Challenge Resolved]
@@ -100,21 +102,21 @@ We combine:
 
 **Solution:**
 
-```python
-# Before and after code comparison
+```text
+[Before and after code comparison]
 ```
 
 #### [Affected Files/Modules]
 
-- `file1.py`
-- `file2.py`
+- `[first file path]`
+- `[second file path]`
 
 #### [Standard Pattern/Convention]
 
 [If you established a repeatable pattern, document it]
 
-```python
-# Standard implementation pattern
+```text
+[Standard implementation pattern]
 ```
 
 **Key Design Choices:**
@@ -140,8 +142,8 @@ We combine:
 
 **[Test files/patterns] updated** with [necessary changes]:
 
-```python
-# Test update pattern
+```text
+[Test update pattern]
 ```
 
 **Why needed:** [Explain the reasoning]
@@ -188,12 +190,12 @@ We combine:
 
 ## Code Touch Points
 
-### [file1.py]
+### [first file path]
 
 - [Change 1]
 - [Change 2]
 
-### [file2.py]
+### [second file path]
 
 - [Change 1]
 - [Change 2]
@@ -204,8 +206,8 @@ We combine:
 
 [Pattern description]:
 
-```python
-# Logging pattern example
+```text
+[Logging pattern example]
 ```
 
 **Rationale:** [Why this approach was chosen]
