@@ -107,7 +107,7 @@ class TestTraceTask:
         out = capsys.readouterr().out
         assert "trace t-1" in out
         assert "1 step(s) with ERROR or WARNING" in out
-        assert f"full trace: {tmp_path / 'trace-x.json'} (delete it when done)" in out
+        assert f"observation export: {tmp_path / 'trace-x.json'} (delete it when done)" in out
         assert write.call_args.args[1] == tasks.TRACE_FILE_PREFIX
 
     def test_no_trace_exits_nonzero(self, tasks: ModuleType) -> None:

@@ -98,12 +98,12 @@ def down(c: Context) -> None:
 @task(
     name="trace",
     help={
-        "session": "Langfuse session ID, which selects all traces in that session",
+        "session": "Langfuse session ID to read",
         "trace": "one Langfuse trace ID",
     },
 )
 def show_trace(c: Context, session: str = "", trace: str = "") -> None:
-    """Print a map of Langfuse traces and save them in full to a temporary file.
+    """Print a Langfuse step map and export observations grouped by trace ID.
 
     Args:
         c: Invoke execution context.
@@ -115,10 +115,13 @@ def show_trace(c: Context, session: str = "", trace: str = "") -> None:
         raise Exit("FAIL trace: give exactly one of --session or --trace", code=1)
     try:
         import agentic_workflow.trace_reader as trace_reader
-    except ModuleNotFoundError as e:
-        if e.name not in {"agentic_workflow.trace_reader", "langfuse"}:
+    except ImportError as e:
+        if e.name not in {"agentic_workflow.trace_reader", "langfuse", "langfuse.api", "httpx"}:
             raise
-        raise Exit("FAIL trace: configure the project's Langfuse trace reader first", code=1) from e
+        raise Exit(
+            "FAIL trace: configure the project's trace reader with Langfuse Python SDK 5.3 or later",
+            code=1,
+        ) from e
     load_dotenv_file(PROJECT_ROOT)
     try:
         traces = trace_reader.fetch_traces(trace_reader.create_langfuse_api(), session, trace)
@@ -134,4 +137,4 @@ def show_trace(c: Context, session: str = "", trace: str = "") -> None:
     print("\n".join(lines))
     if flagged:
         print(f"\n{flagged} step(s) with ERROR or WARNING: judge them against the task")
-    print(f"\nfull trace: {path} (delete it when done)")
+    print(f"\nobservation export: {path} (delete it when done)")

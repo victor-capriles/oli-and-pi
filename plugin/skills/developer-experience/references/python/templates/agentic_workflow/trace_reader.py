@@ -1,16 +1,9 @@
-"""Fetch full Langfuse traces for ``inv trace`` and build a short map of them.
+"""Read Langfuse observations for ``inv trace`` and group them by trace ID.
 
-This module backs ``inv trace``. It reads every trace in a Langfuse session
-(``--session``) or one trace (``--trace``) from this repo's Langfuse project.
-The full traces, with every field Langfuse returns, go to a temporary JSON file
-readable only by the current user; the printed map shows the step tree with
-durations and every ERROR or WARNING step with its full status message.
-
-It exists so an AI agent can check a local change end to end: the map shows
-where to look, and the file holds everything Langfuse has. Traces arrive a few
-seconds after a request, so reads repeat until the result stops changing or
-``TRACE_WAIT_SECONDS`` pass. Langfuse keys are masked in both outputs; nothing
-else is. The caller deletes the file after reading it.
+The reader polls Observations API v2 for a session or trace, builds a map of
+its steps, and exports the returned observation records for detailed inspection.
+The map and export mask Langfuse keys. The caller deletes the temporary export
+after reading it.
 """
 
 import json
@@ -20,37 +13,50 @@ import tempfile
 import time
 from collections import defaultdict
 from collections.abc import Callable, Sequence
-from datetime import datetime
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
-from langfuse.api import NotFoundError, ObservationsView, TraceWithFullDetails
+from httpx import TimeoutException
+from langfuse.api import LangfuseAPI, ObservationV2
+from langfuse.api.core.api_error import ApiError
 
-from .doctor import create_langfuse_client, load_app_secrets, missing_langfuse_vars
+from agentic_workflow.doctor import create_langfuse_client, load_app_secrets, missing_langfuse_vars
 
 TRACE_WAIT_SECONDS = 60.0
 POLL_SECONDS = 5.0
+LOOKBACK_DAYS = 7
 PAGE_LIMIT = 100
-# Session lists and full traces can take over 5 s, the SDK's default per-request timeout.
-REQUEST_OPTIONS = {"timeout_in_seconds": 60}
+OBSERVATION_FIELDS = "core,basic,time,io,metadata,model,usage,prompt,metrics,trace_context"
 FLAGGED_LEVELS = ("ERROR", "WARNING")
 INDENT = "  "
-KEY_PATTERN = re.compile(r"\b(?:sk|pk)-lf-[A-Za-z0-9-]+")
+KEY_PATTERN = r"\b(?:sk|pk)-lf-[A-Za-z0-9-]+"
 
 
 class TraceError(RuntimeError):
-    """Raised when Langfuse cannot be reached or no trace arrives in time."""
+    """Raised when Langfuse cannot return usable observations."""
 
 
-def create_langfuse_api() -> Any:
-    """Load secrets like the app does and return the Langfuse REST API client.
+@dataclass(frozen=True)
+class Trace:
+    """Observations and the trace context returned with them, oldest observation first."""
 
-    Raises:
-        TraceError: If secrets cannot be loaded or the Langfuse keys are missing.
-    """
+    id: str
+    name: str | None
+    timestamp: datetime
+    environment: str | None
+    project_id: str
+    session_id: str | None
+    observations: tuple[ObservationV2, ...]
+
+
+def create_langfuse_api() -> LangfuseAPI:
+    """Load the app's secrets and return its Langfuse REST API client."""
     try:
         load_app_secrets()
-    except Exception as e:  # secret loaders raise without a shared base type
+    except Exception as e:  # Secret loaders raise without a shared base type.
         raise TraceError(f"secret loading failed: {type(e).__name__}") from e
     missing = missing_langfuse_vars()
     if missing:
@@ -60,36 +66,97 @@ def create_langfuse_api() -> Any:
     return create_langfuse_client().api
 
 
-def read_traces(api: Any, session_id: str, trace_id: str) -> list[TraceWithFullDetails]:
-    """Return the full traces for one trace ID, or for every trace in a session, oldest first."""
-    if trace_id:
-        trace_ids = [trace_id]
-    else:
-        trace_ids = []
-        page = 1
-        while True:
-            result = api.trace.list(
-                session_id=session_id,
-                page=page,
-                limit=PAGE_LIMIT,
-                order_by="timestamp.asc",
-                request_options=REQUEST_OPTIONS,
-            )
-            trace_ids.extend(trace.id for trace in result.data)
-            if page >= (result.meta.total_pages or 1):
-                break
-            page += 1
+def _window_bound(variable: str, default: datetime) -> datetime:
+    """Read an optional time-zone-aware ISO 8601 bound without echoing its value."""
+    value = os.getenv(variable)
+    if not value:
+        return default
+    if value.endswith("Z"):
+        value = value[:-1] + "+00:00"
+    try:
+        timestamp = datetime.fromisoformat(value)
+    except ValueError as e:
+        raise TraceError(f"set {variable} to an ISO 8601 timestamp with a time zone") from e
+    if timestamp.tzinfo is None:
+        raise TraceError(f"set {variable} to an ISO 8601 timestamp with a time zone")
+    return timestamp
+
+
+def _group_traces(
+    groups: dict[str, dict[str, ObservationV2]],
+    session_id: str,
+) -> list[Trace]:
+    """Collect trace context and order traces and observations by their start time."""
     traces = []
-    for current_id in trace_ids:
+    for trace_id, group in groups.items():
+        observations = tuple(sorted(group.values(), key=lambda item: (item.start_time, item.id)))
+        first = observations[0]
+        traces.append(
+            Trace(
+                id=trace_id,
+                name=next((item.trace_name for item in observations if item.trace_name), None),
+                timestamp=first.start_time,
+                environment=first.environment,
+                project_id=first.project_id,
+                session_id=next((item.session_id for item in observations if item.session_id), session_id or None),
+                observations=observations,
+            )
+        )
+    return sorted(traces, key=lambda trace: (trace.timestamp, trace.id))
+
+
+def read_traces(
+    api: LangfuseAPI,
+    session_id: str,
+    trace_id: str,
+    *,
+    from_start_time: datetime,
+    to_start_time: datetime,
+    deadline: float,
+    clock: Callable[[], float],
+) -> list[Trace] | None:
+    """Return one complete observation snapshot, or None if pagination runs out of time."""
+    groups: dict[str, dict[str, ObservationV2]] = defaultdict(dict)
+    cursor = None
+    seen_cursors: set[str] = set()
+    while True:
+        remaining = int(deadline - clock())
+        if remaining <= 0:
+            return None
         try:
-            traces.append(api.trace.get(current_id, request_options=REQUEST_OPTIONS))
-        except NotFoundError:
-            continue
-    return traces
+            page = api.observations.get_many(
+                session_id=session_id or None,
+                trace_id=trace_id or None,
+                fields=OBSERVATION_FIELDS,
+                from_start_time=from_start_time,
+                to_start_time=to_start_time,
+                limit=PAGE_LIMIT,
+                cursor=cursor,
+                request_options={"timeout_in_seconds": remaining, "max_retries": 0},
+            )
+        except ApiError as e:
+            if e.status_code == 404:
+                raise TraceError("Observations API v2 is unavailable. Check your Langfuse deployment") from e
+            if e.status_code in (401, 403):
+                raise TraceError("Langfuse credentials rejected or missing observation read access") from e
+            raise TraceError(f"Observations API v2 read failed (HTTP {e.status_code})") from e
+
+        for observation in page.data:
+            current_id = observation.trace_id or trace_id
+            if not current_id:
+                raise TraceError("Langfuse returned an observation without a trace ID")
+            groups[current_id][observation.id] = observation
+
+        cursor = page.meta.cursor
+        if not cursor:
+            return _group_traces(groups, session_id)
+        if cursor in seen_cursors:
+            raise TraceError("Langfuse returned a repeated observation cursor")
+        seen_cursors.add(cursor)
 
 
 def fetch_traces(
-    api: Any,
+    api: LangfuseAPI,
     session_id: str,
     trace_id: str,
     *,
@@ -97,78 +164,124 @@ def fetch_traces(
     poll_seconds: float = POLL_SECONDS,
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
-) -> list[TraceWithFullDetails]:
-    """Read traces until two reads in a row return the same traces and steps, or the wait ends.
-
-    Raises:
-        TraceError: If no trace arrives within ``wait_seconds``.
-    """
+) -> list[Trace]:
+    """Poll until two complete snapshots match or the wait expires."""
     deadline = clock() + wait_seconds
-    previous_size: tuple[int, int] | None = None
+    now = datetime.now(timezone.utc)
+    from_start_time = _window_bound("TRACE_FROM", now - timedelta(days=LOOKBACK_DAYS))
+    to_start_time = _window_bound("TRACE_TO", now + timedelta(seconds=wait_seconds))
+    if from_start_time >= to_start_time:
+        raise TraceError("TRACE_FROM must be earlier than TRACE_TO")
+
+    previous: list[Trace] | None = None
+    latest: list[Trace] = []
     while True:
-        traces = read_traces(api, session_id, trace_id)
-        size = (len(traces), sum(len(trace.observations) for trace in traces))
-        if traces and size == previous_size:
-            return traces
-        if clock() >= deadline:
-            if traces:
+        try:
+            traces = read_traces(
+                api,
+                session_id,
+                trace_id,
+                from_start_time=from_start_time,
+                to_start_time=to_start_time,
+                deadline=deadline,
+                clock=clock,
+            )
+        except TimeoutException as e:
+            if latest:
+                return latest
+            raise TraceError("Observations API v2 request timed out") from e
+        if traces:
+            latest = traces
+            if traces == previous:
                 return traces
-            label = f"trace {trace_id}" if trace_id else f"session {session_id}"
-            raise TraceError(f"no trace for {label} after {wait_seconds:.0f}s")
-        previous_size = size
-        sleep(poll_seconds)
+        remaining = deadline - clock()
+        if traces is None or remaining <= 0:
+            break
+        previous = traces
+        sleep(min(poll_seconds, remaining))
+
+    if latest:
+        return latest
+    label = f"trace {trace_id}" if trace_id else f"session {session_id}"
+    raise TraceError(mask_keys(f"no trace for {label} after {wait_seconds:.0f}s"))
+
+
+def _credential_pattern() -> re.Pattern[str]:
+    """Match configured keys and standard Langfuse key strings."""
+    keys = set()
+    for variable in ("LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY"):
+        if key := os.getenv(variable):
+            keys.add(key)
+            keys.add(json.dumps(key, ensure_ascii=False)[1:-1])
+            keys.add(json.dumps(key, ensure_ascii=True)[1:-1])
+    alternatives = [re.escape(key) for key in sorted(keys, key=len, reverse=True)]
+    return re.compile("|".join([*alternatives, KEY_PATTERN]))
 
 
 def mask_keys(text: str) -> str:
-    """Replace Langfuse public and secret keys with ``***``."""
-    return KEY_PATTERN.sub("***", text)
+    """Mask Langfuse keys before printing text."""
+    return _credential_pattern().sub("***", text)
 
 
-def _json_default(value: object) -> str:
-    if isinstance(value, datetime):
-        return value.isoformat()
-    return str(value)
+def _redact(value: Any, keys: re.Pattern[str]) -> Any:
+    """Mask keys in JSON names and values while preserving the types of other fields."""
+    if isinstance(value, str):
+        return keys.sub("***", value)
+    if isinstance(value, dict):
+        return {keys.sub("***", name): _redact(item, keys) for name, item in value.items()}
+    if isinstance(value, list):
+        return [_redact(item, keys) for item in value]
+    return value
 
 
-def traces_to_json(traces: Sequence[TraceWithFullDetails]) -> str:
-    """Serialize every field of the traces to JSON, with Langfuse keys masked."""
-    payload = [trace.dict() for trace in traces]
-    return mask_keys(json.dumps(payload, indent=2, ensure_ascii=False, default=_json_default))
+def traces_to_json(traces: Sequence[Trace]) -> str:
+    """Export returned observation fields and available trace context with Langfuse keys masked."""
+    keys = _credential_pattern()
+    payload = [
+        {
+            "id": trace.id,
+            "name": trace.name,
+            "timestamp": trace.timestamp.isoformat(),
+            "environment": trace.environment,
+            "projectId": trace.project_id,
+            "sessionId": trace.session_id,
+            "observations": [json.loads(observation.json()) for observation in trace.observations],
+        }
+        for trace in traces
+    ]
+    return json.dumps(_redact(payload, keys), indent=2, ensure_ascii=False)
 
 
 def write_temp_file(text: str, prefix: str) -> Path:
-    """Write text to a new temporary file that only the current user can read."""
+    """Write a unique temporary file with owner-only permissions on POSIX."""
     descriptor, path = tempfile.mkstemp(prefix=prefix, suffix=".json")
     with os.fdopen(descriptor, "w", encoding="utf-8") as file:
         file.write(text)
     return Path(path)
 
 
-def _duration(observation: ObservationsView) -> str:
+def _duration(observation: ObservationV2) -> str:
+    """Format the duration of a completed step."""
     if observation.end_time is None:
         return "no end"
     return f"{(observation.end_time - observation.start_time).total_seconds():.2f}s"
 
 
-def render_map(traces: Sequence[TraceWithFullDetails], host: str) -> tuple[list[str], int]:
-    """Return the map lines and the number of ERROR or WARNING steps.
-
-    Args:
-        traces: Full traces, oldest first.
-        host: Langfuse base URL used to print a link to each trace; empty skips the link.
-    """
+def render_map(traces: Sequence[Trace], host: str) -> tuple[list[str], int]:
+    """Return the nested step map and the number of ERROR or WARNING steps."""
     lines: list[str] = []
     flagged = 0
 
-    def add_steps(children: dict[str | None, list[ObservationsView]], parent: str | None, depth: int) -> None:
+    def add_steps(children: dict[str | None, list[ObservationV2]], parent: str | None, depth: int) -> None:
         nonlocal flagged
         for observation in children[parent]:
-            line = f"{INDENT * depth}{observation.type} {observation.name} {_duration(observation)}"
+            name = observation.name or "(unnamed)"
+            line = f"{INDENT * depth}{observation.type} {name} {_duration(observation)}"
             if observation.model:
                 line += f" model={observation.model}"
             if observation.level in FLAGGED_LEVELS:
                 flagged += 1
-                line += f" {observation.level.value}"
+                line += f" {observation.level}"
             lines.append(line)
             if observation.level in FLAGGED_LEVELS and observation.status_message:
                 lines.extend(
@@ -178,16 +291,18 @@ def render_map(traces: Sequence[TraceWithFullDetails], host: str) -> tuple[list[
             add_steps(children, observation.id, depth + 1)
 
     for trace in traces:
-        latency = f"{trace.latency:.2f}s" if trace.latency is not None else "no latency"
-        lines.append(
-            f"trace {trace.name} id={trace.id} env={trace.environment} {latency} {trace.timestamp.isoformat()}"
-        )
-        if host and trace.html_path:
-            lines.append(f"{INDENT}url: {host.rstrip('/')}{trace.html_path}")
+        name = trace.name or "(unnamed)"
+        environment = trace.environment or "default"
+        lines.append(f"trace {name} id={trace.id} env={environment} {trace.timestamp.isoformat()}")
+        if host:
+            project_id = quote(trace.project_id, safe="")
+            trace_id = quote(trace.id, safe="")
+            lines.append(f"{INDENT}url: {host.rstrip('/')}/project/{project_id}/traces/{trace_id}")
         observation_ids = {observation.id for observation in trace.observations}
-        children: dict[str | None, list[ObservationsView]] = defaultdict(list)
-        for observation in sorted(trace.observations, key=lambda item: item.start_time):
+        children: dict[str | None, list[ObservationV2]] = defaultdict(list)
+        for observation in trace.observations:
             parent = observation.parent_observation_id
             children[parent if parent in observation_ids else None].append(observation)
         add_steps(children, None, 1)
-    return [mask_keys(line) for line in lines], flagged
+    keys = _credential_pattern()
+    return [keys.sub("***", line) for line in lines], flagged

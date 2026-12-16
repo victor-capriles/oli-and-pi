@@ -55,7 +55,7 @@ Copy from [templates](./templates/):
 3. **Fill in `tasks.py`:** set `SERVER_NAME`, `SERVER_PORT` (see [Choosing the port](#choosing-the-port)), the server command, and how the port is forced (`extra_env` or a CLI argument). Use `TRACE_FILE_PREFIX = "<repo>-trace-"`. Keep the repo's typed `task` wrapper if it has one.
 4. **Add `/health_check`** to the server. It must return HTTP 200 with `{"status": "ok"}`, without auth.
 5. **Add `.local/` to `.gitignore`.** PID and log files go there.
-6. **Declare direct dependencies** through the project's dependency manager. The Invoke tasks use `invoke`, the registry reader uses `pyyaml`, and the default environment loader uses `python-dotenv`. Include `langfuse`, the trace reader, and its tests when the project uses Langfuse.
+6. **Declare direct dependencies** through the project's dependency manager. The Invoke tasks use `invoke`, the registry reader uses `pyyaml`, and the default environment loader uses `python-dotenv`. For projects that use Langfuse, include `langfuse>=5.3.0,<6`, `httpx`, the trace reader, and its tests.
 7. **Langfuse session ID** (projects that trace): use the project's request or conversation identifier as the Langfuse session ID. Propagate it to participating services when the workflow spans more than one process. Load `langfuse-observability` for instrumentation patterns.
 8. **Remove every `TEMPLATE:` marker** once its spot is filled in: `grep -rn "TEMPLATE:"` must return nothing.
 9. **Write the AGENTS.md sections** below.
@@ -86,6 +86,26 @@ def check_project_environment(project_root: Path) -> list[CheckResult]:
 - **`inv up` starts only this repo.** Dependency hints use the registry to point to each checkout's documented startup instructions.
 - **No secrets in output.** Checks report variable names and error types, never values. Langfuse debug logging stays off.
 - **Do not install, fetch or switch branches.** Doctor reports wrong envs and git state; the developer fixes them.
+
+## Read a Langfuse trace or session
+
+Give exactly one selector.
+
+```bash
+inv trace --session <session-id>
+inv trace --trace <trace-id>
+```
+
+The [Observations API v2](https://langfuse.com/docs/api-and-data-platform/features/public-api#v2)
+is available on Langfuse Cloud and self-hosted Langfuse v4. The command polls for up
+to 60 seconds over an observation window starting seven days ago and ending at
+the polling deadline. Set `TRACE_FROM` and `TRACE_TO` to ISO 8601 timestamps with
+time zones to change this window.
+
+The command prints the step tree with ERROR and WARNING messages. The temporary
+JSON file contains the returned observations grouped by trace ID, with trace and
+session context where available. Langfuse applies its own metadata limits. The
+command masks Langfuse keys in both outputs. Remove the JSON file after use.
 
 ## Choosing The Port
 

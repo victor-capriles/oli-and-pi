@@ -278,7 +278,7 @@ When a project needs a local server workflow, document the commands that let a d
 - `inv doctor`: one PASS/WARN/FAIL line per check (project environment, configured tracing, agentic config, Git, and service dependencies), each problem with a next step; exit 1 on any FAIL
 - `inv up`: start this repo's server in the background on its caller's port and wait until `/health_check` passes; fail first if a required dependency is down or the port is busy
 - `inv down`: stop what `inv up` started
-- `inv trace --session <id>`: read the Langfuse trace of a request, for repos that trace
+- `inv trace --session <id>` or `inv trace --trace <id>`: map and export Langfuse observations
 
 Send test requests through the project's real entry point. For an integration change, exercise the calling application when it is available locally.
 
