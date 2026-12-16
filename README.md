@@ -1,6 +1,10 @@
 # Oli & Pi
 
-**Ship fast and reliably with Oli & Pi.** It’s a coding agent workflow that takes you from the first question to a pull request.
+Hi! I’m Victor and I currently work as a software engineer on the [Nio](https://www.hp.com/us-en/industrial-digital-presses/hp-nio-ai-powered-companion.html) team at HP. I’ve been observing how the way we work with agents has evolved. They’re more self-sufficient and autonomous, and they can try many different approaches to solve the same thing. In hindsight, there have been times when I gave an agent a task and only realized later that I already had a particular way I wanted it to go. That’s why I’ve been interested in how people work in this “agentic” era, using workflows, deterministic steps, hooks, and code to give agents a path to follow. Prose guidance can still be ignored or interpreted differently by the agent, even when it seemed clear to me when I wrote it.
+
+And that’s why I’m sharing Oli & Pi, something I already use in my day-to-day work and that helps me ship fast and reliably.
+
+It’s a coding agent workflow that takes you from the first question to a pull request.
 
 Bring a bug report, a rough feature idea, or a piece of code you’re trying to understand. Oli helps you work out what needs to happen and checks in when there’s a decision to make. Pi does the dirty work. It digs into the code, carries out the task, and reports back with what it found, what changed, and how it checked the result.
 
