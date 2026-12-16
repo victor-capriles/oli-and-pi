@@ -13,7 +13,8 @@ Read `AGENTS.md`, the README, task definitions, and CI. Identify the supported s
 
 1. Extend the existing runner when it already covers part of the workflow. Use the project's established command names.
 2. For a Python project that needs a runner, use the [Python and Invoke recipe](./references/python/invoke.md) with the project's chosen environment.
-3. For other projects that need a runner, use the [Make recipe](./references/make/workflow.md). Keep targets thin and put multi-step workflow logic in checked-in scripts or code.
+3. For a Node.js TypeScript project that needs a runner, use the [TypeScript recipe](./references/typescript/workflow.md) with package scripts.
+4. For other projects that need a runner, use the [Make recipe](./references/make/workflow.md). Keep targets thin and put multi-step workflow logic in checked-in scripts or code.
 
 Document dependency setup, everyday commands, and what to run before opening a PR. Use existing checks in CI where practical so local results are easy to reproduce.
 
@@ -30,7 +31,7 @@ Document dependency setup, everyday commands, and what to run before opening a P
 | `down` | Stop the process managed by `up`. Report when it is already stopped or when a service started elsewhere is still running. |
 | `trace` | For projects with tracing, read the trace for a supplied request or session ID. |
 
-Implement service commands for repositories that run a local service. A required service that is offline can be a warning in `doctor` and should block `up` before it starts a process. Point the developer to the dependency's documented startup command. For Python projects, use the [Invoke local-run templates](./references/python/local-run.md).
+Implement service commands for repositories that run a local service. A required service that is offline can be a warning in `doctor` and should block `up` before it starts a process. Point the developer to the dependency's documented startup command. Use the local-run templates for [Python with Invoke](./references/python/local-run.md), [TypeScript with package scripts](./references/typescript/local-run.md), or [Make](./references/make/local-run.md).
 
 ## Verify the workflow
 
