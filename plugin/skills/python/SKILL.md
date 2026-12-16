@@ -8,21 +8,18 @@ description: "Use for writing, refactoring, or reviewing Python code and tests. 
 ## Goal
 
 Keep Python code consistent, safe, and understandable — for humans and AI agents alike.
+
 Standardize new code. Normalize existing code only if the user explicitly agrees cleanup is in scope.
 Do the task at hand first. If you notice adjacent improvements, explain the scope and get approval before refactoring them.
 Never do large style-only rewrites in files you are not already modifying.
 
 ## Repository-specific guidance
 
-Read the current project's `AGENTS.md`, architecture notes, and nearby examples when available. Follow the project's own conventions for graph nodes, services, tool wrappers, and endpoints.
-
----
+Read the current project's `AGENTS.md`, architecture notes, and nearby examples when available. Follow the repository's runtime, framework entry points, generated-file conventions, and public contracts. Verify the repository before applying architecture guidance specific to it.
 
 ## 1. Shared engineering guidance
 
 Use [Engineering principles](../engineering-principles/SKILL.md) for design decisions about responsibilities, interfaces, boundaries, and abstraction. Apply the Python conventions below to the implementation.
-
----
 
 ## 2. Naming Conventions
 
@@ -76,8 +73,6 @@ Quoted forward references are not just style here. They are the safe way to keep
 | Missing vs empty | Do not collapse them unless intentional | Avoid `value = value or []` when `None` and `[]` mean different things |
 | Integers | Compare explicitly when zero is meaningful | `if retry_count == 0:` not `if not retry_count:` |
 
----
-
 ## 5. Expression Simplicity
 
 | Rule | Convention | Example |
@@ -88,8 +83,6 @@ Quoted forward references are not just style here. They are the safe way to keep
 | Lambdas | Use only for short, obvious one-liners | If logic grows, extract a named helper |
 | Conditional expressions | Use only for short, one-line cases | `status = "ok" if is_ready else "pending"` |
 | Generator docstrings | Use `Yields:` instead of `Returns:` | Document yielded items, not the generator object |
-
----
 
 ## 6. Nested Helpers, Scope, and Decorators
 
@@ -134,8 +127,6 @@ This follows Google’s default iterators and operators guidance: prefer the con
 | Broad suppressions | Do not add broad or bare suppressions in new code | Prefer `# type: ignore[attr-defined]` over bare `# type: ignore` when the cause is known |
 
 Suppressions are debt markers, not normal style tools. In new code they must be specific, minimal, and justified so they do not hide unrelated problems.
-
----
 
 ## 9. Function Design
 
@@ -197,8 +188,6 @@ def build_retry_summary(attempts: Sequence[int]) -> str:
 | Silent suppression | Only for non-critical telemetry + comment | `except Exception: pass  # telemetry failure must not break workflow` |
 | Justify broad catch | Comment required | `except Exception as e:  # external SDK type unknown` |
 | Boundary ownership | Wrap an external contract failure once, at the boundary with enough context. For example, `"Inventory API response is missing item_id"` names the integration and failed requirement. | Describe the observed failure and keep the original exception available for debugging. |
-
----
 
 ## 11. Logging
 
@@ -305,8 +294,6 @@ def build_cache_key(user_id: str, region: str) -> str:
 | One class per file | Prefer one major class per file for services or adapters; group related schema types when that is clearer |
 | `__all__` | Not required for internal application code |
 
----
-
 ## 16. Main Guard & Import-Time Side Effects
 
 | Rule | Convention | Example |
@@ -316,8 +303,6 @@ def build_cache_key(user_id: str, region: str) -> str:
 | Top-level code | Limit it to imports, definitions, constants, cheap configuration, and logger setup | Importing a module must not start real work |
 | Startup separation | Keep CLI glue separate from reusable library logic | Parse args and read env in the startup layer |
 | Expensive setup | Defer network clients, model loading, and cache warmup to explicit startup paths | Not during module import |
-
----
 
 ## 17. Properties & Accessors
 
