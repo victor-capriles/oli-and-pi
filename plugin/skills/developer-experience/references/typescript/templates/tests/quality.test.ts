@@ -40,6 +40,16 @@ test("quality scripts report failures in order and change files only when format
     }
 
     const source = join(project, "example.ts");
+    writeFileSync(
+      join(project, "example.test.ts"),
+      `import { expect, test } from "vitest";
+import { answer } from "./example.ts";
+
+test("answer", () => {
+  expect(answer).toBe(42);
+});
+`,
+    );
     const unformatted = "export const answer=42;\n";
     const formatted = "export const answer = 42;\n";
     writeFileSync(source, unformatted);
@@ -56,9 +66,15 @@ test("quality scripts report failures in order and change files only when format
     expect(readFileSync(source, "utf8")).toBe(formatted);
     const check = runScript(project, "check");
     expect(check.status, check.output).toBe(0);
+    expect(check.output).toContain("vitest run");
     expect(readFileSync(source, "utf8")).toBe(formatted);
 
-    const unused = "const unused = 42;\n";
+    writeFileSync(source, "export const answer = 41;\n");
+    const testFailure = runScript(project, "check");
+    expect(testFailure.status, testFailure.output).not.toBe(0);
+    expect(testFailure.output).toContain("vitest run");
+
+    const unused = formatted + "const unused = 42;\n";
     writeFileSync(source, unused);
     const lintFailure = runScript(project, "check");
     expect(lintFailure.status, lintFailure.output).toBe(1);
@@ -71,6 +87,7 @@ test("quality scripts report failures in order and change files only when format
     const typeFailure = runScript(project, "check");
     expect(typeFailure.status, typeFailure.output).not.toBe(0);
     expect(typeFailure.output).toContain("TS2322");
+    expect(typeFailure.output).not.toContain("vitest run");
     expect(readFileSync(source, "utf8")).toBe(wrongType);
   } finally {
     rmSync(project, { recursive: true, force: true });

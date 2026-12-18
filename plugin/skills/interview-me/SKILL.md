@@ -117,8 +117,6 @@ INTENT
 Yes / no / refine?
 ```
 
-"Sounds good" or "whatever you think" is not confirmation. Ask once more: "Anything you would change?"
-
 ## Step 5: Hand Off and Stop
 
 After the developer confirms, apply the "Does This Need a Design Doc?" check from the `design-doc` skill and offer the matching path:

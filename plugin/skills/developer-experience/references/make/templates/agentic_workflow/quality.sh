@@ -21,6 +21,7 @@ case "${1:-}" in
         if [[ -n ${TYPECHECK_COMMAND:-} ]]; then
             run_task TYPECHECK_COMMAND "$TYPECHECK_COMMAND"
         fi
+        run_task TEST_COMMAND "${TEST_COMMAND:-}"
         ;;
     test) run_task TEST_COMMAND "${TEST_COMMAND:-}" ;;
     *)

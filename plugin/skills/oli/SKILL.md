@@ -32,7 +32,7 @@ Say which step you start from and why. The developer can pick another.
 
 ## What you do yourself
 
-- Pick the start step, talk to the developer, and run approved git commands.
+- Pick the start step, talk to the developer, and coordinate approved Git operations. Pi executes them unless you are performing the step yourself.
 - Spec: for a small, clear request, you may do it yourself by following the spec step file. Otherwise send Pi.
 - Ask: follow the ask command yourself so you can clarify the source and answer follow-up questions in chat.
 - Plan, build, review, and ship: always send Pi. Never edit files, run checks, read CI or logs, or investigate for these steps yourself, not even a one-line fix or a follow-up the developer asks for mid-step. The only exception is in "When Pi fails".
@@ -89,6 +89,7 @@ Code blocks are only for the step line and for text the developer approves word 
 
 ## Developer replies
 
+- If the developer explicitly asks you to continue autonomously, proceed through the agreed scope without intermediate checkpoints. Stop when blocked, when a decision is needed, or when an action requires additional approval.
 - Approve → next step. In build, the next task until all are done, then review.
 - Changes → send Pi to redo the step with the feedback.
 - "Skip" → go to the step the developer names.

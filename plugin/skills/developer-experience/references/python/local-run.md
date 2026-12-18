@@ -126,7 +126,7 @@ Every repo with a local run documents it in `AGENTS.md` with these sections, in 
 2. **Run:** `inv doctor`, `inv up`, `inv down`, the port, where logs go (`.local/<name>.log`).
 3. **Depends on:** each dependency, required or optional, and the repo that starts it.
 4. **Environment:** which `.env` keys matter (names only) and how secrets load.
-5. **Quality:** `inv check-quality`, `inv test`.
+5. **Quality:** `inv check-quality` for all checks including tests, or `inv test` for tests alone.
 6. **Secrets:** never print or edit `.env`, credentials or tokens; ask the developer.
 7. **Send a test request:** give the actual command, endpoint, or application flow and the expected response. For an Invoke request task, define defaults for its options and reject a missing payload before sending a request.
 8. **Read the trace:** for projects that trace, show `inv trace --session <session-id>` or the project's equivalent, explain the output, and remove temporary trace files after use.
@@ -136,7 +136,6 @@ Every repo with a local run documents it in `AGENTS.md` with these sections, in 
 
 ```bash
 inv check-quality
-inv test
 inv doctor
 inv up
 inv up

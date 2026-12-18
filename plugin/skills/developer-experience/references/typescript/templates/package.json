@@ -11,7 +11,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm test",
     "test": "vitest run",
     "doctor": "node agentic_workflow/local-run.ts doctor",
     "up": "node agentic_workflow/local-run.ts up",

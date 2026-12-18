@@ -21,7 +21,7 @@ TEST_COMMAND = pnpm test
 | --- | --- |
 | `make format` | Apply formatting. This can change source files. |
 | `make lint` | Run the project's read-only lint command. |
-| `make check` | Check formatting, then lint, then run type checks when `TYPECHECK_COMMAND` is set. Stop at the first failure. |
+| `make check` | Check formatting, lint, run type checks when `TYPECHECK_COMMAND` is set, then run the default test suite. Stop at the first failure. |
 | `make test` | Run the project's default test suite separately. |
 
 Use an optional type-check command when the project has one. For a project without
@@ -31,7 +31,7 @@ For a project that starts a local service, use the [local run recipe](./local-ru
 
 ## Verify
 
-Run `make check` and `make test` through the same setup contributors use. Confirm that
+Run `make check` through the same setup contributors use. Confirm that
 `make check` leaves source files untouched and returns a failure when a check fails.
 From this recipe directory, run the [quality template tests](./templates/tests/test-quality.sh)
 with GNU Make and Bash on your PATH.

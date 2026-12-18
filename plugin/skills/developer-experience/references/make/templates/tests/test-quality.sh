@@ -32,15 +32,19 @@ expect_make() {
 expect_make 0 formatted format FORMAT_COMMAND='echo formatted'
 expect_make 0 lint-checked lint LINT_COMMAND='echo lint-checked'
 expect_make 0 tests-ran test TEST_COMMAND='echo tests-ran'
-expect_make 0 $'format-checked\nlint-checked\ntypes-checked' check \
+expect_make 0 $'format-checked\nlint-checked\ntypes-checked\ntests-ran' check \
     CHECK_FORMAT_COMMAND='echo format-checked' LINT_COMMAND='echo lint-checked' \
-    TYPECHECK_COMMAND='echo types-checked'
-expect_make 0 $'format-checked\nlint-checked' check \
-    CHECK_FORMAT_COMMAND='echo format-checked' LINT_COMMAND='echo lint-checked' TYPECHECK_COMMAND=
+    TYPECHECK_COMMAND='echo types-checked' TEST_COMMAND='echo tests-ran'
+expect_make 0 $'format-checked\nlint-checked\ntests-ran' check \
+    CHECK_FORMAT_COMMAND='echo format-checked' LINT_COMMAND='echo lint-checked' \
+    TYPECHECK_COMMAND= TEST_COMMAND='echo tests-ran'
+expect_make 2 tests-failed check CHECK_FORMAT_COMMAND=true LINT_COMMAND=true \
+    TYPECHECK_COMMAND= TEST_COMMAND='echo tests-failed; false'
 expect_make 2 lint-failed check CHECK_FORMAT_COMMAND=true \
-    LINT_COMMAND='echo lint-failed; false' TYPECHECK_COMMAND='touch unexpected-typecheck'
-if [[ -e unexpected-typecheck ]]; then
-    printf 'FAIL check ran type checking after lint failed\n' >&2
+    LINT_COMMAND='echo lint-failed; false' TYPECHECK_COMMAND='touch unexpected-typecheck' \
+    TEST_COMMAND='touch unexpected-test'
+if [[ -e unexpected-typecheck || -e unexpected-test ]]; then
+    printf 'FAIL check continued after lint failed\n' >&2
     exit 1
 fi
 expect_make 2 'configure TEST_COMMAND' test TEST_COMMAND=
