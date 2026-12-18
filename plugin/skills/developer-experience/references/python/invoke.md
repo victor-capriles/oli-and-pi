@@ -19,7 +19,6 @@ Document setup separately from everyday checks. For a checkout with a committed 
 
 ```bash
 uv run --no-sync inv check-quality
-uv run --no-sync inv test
 ```
 
 Use `inv` directly after activating a virtual environment, or `poetry run inv` in a Poetry project.
@@ -145,7 +144,7 @@ Default behavior:
 
 - `format` mutates files with Ruff formatting
 - `lint` runs Ruff checks and MyPy
-- `check-quality` is non-mutating and should fail fast
+- `check-quality` checks formatting, runs lint and type checks, then runs the default tests. Stop at the first failure without rewriting source files.
 - `test` runs pytest
 - `clean` removes caches and local build artifacts
 
@@ -169,15 +168,16 @@ def lint(c: Context) -> None:
     c.run("mypy ./src ./main.py --config-file pyproject.toml --show-error-codes")
 
 
+@task
+def test(c: Context) -> None:
+    c.run("pytest tests")
+
+
 @task(name="check-quality")
 def check_quality(c: Context) -> None:
     c.run(f"ruff format --check {QUALITY_PATHS}")
     lint(c)
-
-
-@task
-def test(c: Context) -> None:
-    c.run("pytest tests")
+    test(c)
 ```
 
 Document how to start Invoke in the project environment so each task finds the same tools developers use directly.
@@ -261,10 +261,8 @@ poetry run python main.py
 ## Developer Workflow
 
 ```bash
-poetry run inv check-quality
 poetry run inv format
-poetry run inv lint
-poetry run inv test
+poetry run inv check-quality
 poetry run pre-commit run --all-files
 ```
 ````
@@ -296,9 +294,8 @@ Use this order when applying the workflow:
 6. Install dependencies.
 7. Run the formatter once.
 8. Run `inv check-quality`.
-9. Run `inv test`.
-10. Fix the issues surfaced by the stricter tooling.
-11. For repos that run a server: add the local run and `AGENTS.md`.
+9. Fix the issues surfaced by the stricter tooling.
+10. For repos that run a server: add the local run and `AGENTS.md`.
 
 The cleanup pass is part of the work. Tooling that immediately fails and stays broken does not improve developer experience.
 
@@ -309,7 +306,6 @@ Validate the workflow end to end:
 ```bash
 inv --list
 inv check-quality
-inv test
 pre-commit run --all-files
 ```
 

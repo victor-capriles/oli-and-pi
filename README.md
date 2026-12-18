@@ -116,9 +116,11 @@ Start from `main` and name the branch after the change, such as `fix/clarify-pi-
 
 ### Commits
 
-Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) with a short, imperative subject, like
-- `fix: clarify Pi setup`.
-- Use `feat:` for features,
+Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) with a short, imperative subject, like: `fix: clarify Pi setup`.
+
+Use:
+
+- `feat:` for features,
 - `fix:` for fixes,
 - `docs:` for documentation, and
 - `chore:` for maintenance.

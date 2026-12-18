@@ -57,4 +57,4 @@ The recipe starts one supervisor per checkout. A loopback control endpoint authe
 - On POSIX, the supervisor leads a separate process group and uses `ps` to verify it. Launch the service in the foreground and keep its subprocess workers in that group. Workers that start a new session need their own project lifecycle handling.
 - On native Windows, the supervisor owns the directly launched Node process and its in-process workers. A project with child-process worker trees needs a project-specific way to own and stop those workers.
 
-From a scratch copy of `templates/` with dependencies installed, run `pnpm run check` and `pnpm test`. The suite uses a real loopback service, a temporary Git checkout, and a local Langfuse API fixture. Its process-group worker cases run only on POSIX.
+From a scratch copy of `templates/` with dependencies installed, run `pnpm run check`. The suite uses a real loopback service, a temporary Git checkout, and a local Langfuse API fixture. Its process-group worker cases run only on POSIX.

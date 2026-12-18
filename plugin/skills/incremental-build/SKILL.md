@@ -1,6 +1,6 @@
 ---
 name: incremental-build
-description: "Use when building an approved plan task by task: after a task-planning plan is approved, when a design doc has Build Steps with unticked tasks, or when the user says \"build it\", \"start building\", \"next task\", or runs /build. Implements one task at a time with its unit tests, runs the repo's format, lint, and test tasks, checks the project's trace when the task has a Trace: line, commits once per task, and stops with a report when blocked."
+description: "Use when building an approved plan task by task: after a task-planning plan is approved, when a design doc has Build Steps with unticked tasks, or when the user says \"build it\", \"start building\", \"next task\", or runs /build. Implements one task at a time with its unit tests, runs the repository's quality checks and tests, checks the project's trace when the task has a Trace: line, commits once per task, and stops with a report when blocked."
 ---
 
 # Build
@@ -27,7 +27,7 @@ Build an approved plan one task at a time. Each task ends with its tests passing
 
 ## Step 1: Prepare
 
-1. Read the repository's `AGENTS.md`, README, or task configuration for its format, lint, test, and local-run commands.
+1. Read the repository's `AGENTS.md`, README, or task configuration for its quality, test, and local-run commands.
 2. Use the project's documented environment. If it uses the shared cross-repository setup, use `agentic-config` to locate related checkouts.
 3. If the repository has a readiness check such as `inv doctor`, run it. Report blocking failures and include actionable warnings in the task report.
 
@@ -47,7 +47,7 @@ Already on a branch made for this work → stay on it.
 ## Step 4: Verify (up to 2 attempts)
 
 1. The task's own Verify.
-2. Run the project's format, lint, and test commands for the affected code, in that order where applicable.
+2. Inspect and run the project's combined quality command (e.g. `inv check-quality`, `pnpm run check`, or `make check`). Run any missing formatting checks, lint, type checks, and tests separately. If no combined command exists, run the applicable checks individually. Count the task's own verification toward these checks to avoid duplicate runs.
 3. The trace check (Step 5), only when the task has a `Trace:` line.
 
 Fix and rerun on failure. Still failing after 2 attempts → Blocked, with the last error.
@@ -80,6 +80,8 @@ BLOCKER: <what stopped you, if blocked>
 QUESTION: <what you need from the developer, if anything>
 EVIDENCE: <commands run and their result, commit hash>
 ```
+
+When delegated by Oli, report after the assigned task and return control to Oli. Otherwise, follow the pause rules below.
 
 | Situation | Pause |
 |---|---|
@@ -128,7 +130,7 @@ Never push. The developer opens the pull request.
 ## Verification
 
 - [ ] Every task is committed on its own, with its tests, on a work branch.
-- [ ] The project's applicable format, lint, and test checks passed before each commit.
+- [ ] The project's applicable formatting, lint, type checks, and tests passed before each commit.
 - [ ] Applicable test-first tasks report the failing-before and passing-after result or the closest check available.
 - [ ] Every task with a `Trace:` line had its trace checked, and the servers and temporary file were cleaned up.
 - [ ] Ticked checkboxes match the commits.

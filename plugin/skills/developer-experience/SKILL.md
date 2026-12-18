@@ -23,7 +23,7 @@ Document dependency setup, everyday commands, and what to run before opening a P
 | Operation | Expected behavior |
 | --- | --- |
 | `format` | Apply the project's formatter. This can change files. |
-| `check` or `check-quality` | Check formatting, lint, and run any configured type checks. Keep this read-only and exit nonzero when a check fails. |
+| `check` or `check-quality` | Check formatting, lint, run configured type checks, then run the default test suite once. Leave source files unchanged and exit nonzero on the first failure. |
 | `lint` | Run focused lint checks when the repository exposes a separate task. |
 | `test` | Run the documented default test suite and return its result. |
 | `doctor` | Report local readiness with actionable diagnostics. Exit nonzero for blockers. |
@@ -35,4 +35,4 @@ Implement service commands for repositories that run a local service. A required
 
 ## Verify the workflow
 
-Run the documented checks and tests. For a service, run `doctor`, verify that the second `up` reports the existing process, and verify that a second `down` reports that it is stopped. Check that `up` fails before starting the service when a required dependency is offline. Exercise the affected entry point, using the calling app for integration behavior.
+Run the documented quality command and any checks or tests it omits. For a service, run `doctor`, verify that the second `up` reports the existing process, and verify that a second `down` reports that it is stopped. Check that `up` fails before starting the service when a required dependency is offline. Exercise the affected entry point, using the calling app for integration behavior.
