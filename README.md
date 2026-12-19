@@ -8,7 +8,7 @@ It’s a coding agent workflow that takes you from the first question to a pull 
 
 Bring a bug report, a rough feature idea, or a piece of code you’re trying to understand. Oli helps you work out what needs to happen and checks in when there’s a decision to make. Pi does the dirty work. It digs into the code, carries out the task, and reports back with what it found, what changed, and how it checked the result.
 
-You can ask a quick question or take a change all the way through planning, building, review, and shipping. The bundle includes 20 skills that help keep changes focused, code readable, and tests tied to the behavior you care about.
+You can ask a quick question or take a change all the way through planning, building, review, and shipping. The bundle includes 22 skills that help keep changes focused, code readable, and tests tied to the behavior you care about.
 
 Oli & Pi draws inspiration from Stripe’s blueprint for building software with agents, Addy Osmani’s development workflow, and some skills from Lauren Tan's pstack. However, I've adapted the workflow to try and minimize token usage as it doesn't invoke by itself any type of loops, swarms, exhaustive reviews nor different paths for the same task.
 
