@@ -28,7 +28,7 @@ Read the PR title, description, diff, surrounding code, prior discussion, and CI
 2. Load reviewer references.
 Read [review-principles.md](./references/review-principles.md) and [what-to-look-for.md](./references/what-to-look-for.md).
 
-3. Load [Engineering principles](../engineering-principles/SKILL.md) before reviewing the diff. Use [Python](../python/SKILL.md) for Python code, tests, and closely related files. Use [TypeScript](../typescript/SKILL.md) for TypeScript or TSX, including tests. Load both for a mixed change and use any project-specific guidance that applies.
+3. Load [Engineering principles](../engineering-principles/SKILL.md) before reviewing the diff. Load each language skill that applies to the code, tests, and closely related files, including mixed changes. Use [Go](../go/SKILL.md) for Go, [Python](../python/SKILL.md) for Python, [Rust](../rust/SKILL.md) for Rust, and [TypeScript](../typescript/SKILL.md) for TypeScript or TSX. Apply the project's own guidance too.
 
 4. Review the change itself.
 Inspect the proposed change at two levels:
@@ -74,7 +74,7 @@ Good nit examples:
 
 ## Code-Level Review Requirements
 
-Review Python and TypeScript changes against their respective skill before giving a verdict.
+Review Go, Python, Rust, and TypeScript changes against their respective skills before giving a verdict.
 
 - Review changed source and tests line-by-line, not just the PR summary or the behavior delta.
 - Check for meaningful issues in naming, typing, function shape, control flow, error handling, logging, docstrings, comments, tests, and repository conventions.
@@ -163,7 +163,7 @@ This section is for chat. It helps the user understand the review before anythin
 
 - `<language or architecture finding, or "None">`
 
-This subsection is mandatory for Python pull requests. If the standards pass found no issues, write `None` explicitly.
+This subsection is mandatory for Go, Python, Rust, and TypeScript pull requests. If the standards pass found no issues, write `None` explicitly.
 
 #### Nits
 
