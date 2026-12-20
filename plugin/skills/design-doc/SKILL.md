@@ -36,6 +36,8 @@ The developer can override either way: "write a design doc" or "no doc". Record 
 | Code exists or has shipped | **Record** | [record-template.md](./references/record-template.md) |
 | Asked to check or review an existing doc | **Review** | [review-checklist.md](./references/review-checklist.md) |
 
+When the design introduces or changes an HTTP API contract, use [API design](../api-design/SKILL.md) to describe the affected caller, expected response, failure recovery, and compatibility impact.
+
 If the request is vague and nobody has stated who it is for or how to know it is done, run the `interview-me` skill first. Its intent summary fills the proposal's Problem, Done when, Out of scope, Assumptions, Unknowns, and Open questions.
 
 ## Status Lifecycle

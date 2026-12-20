@@ -29,6 +29,7 @@ Read the PR title, description, diff, surrounding code, prior discussion, and CI
 Read [review-principles.md](./references/review-principles.md) and [what-to-look-for.md](./references/what-to-look-for.md).
 
 3. Load [Engineering principles](../engineering-principles/SKILL.md) before reviewing the diff. Load each language skill that applies to the code, tests, and closely related files, including mixed changes. Use [Go](../go/SKILL.md) for Go, [Python](../python/SKILL.md) for Python, [Rust](../rust/SKILL.md) for Rust, and [TypeScript](../typescript/SKILL.md) for TypeScript or TSX. Apply the project's own guidance too.
+   When the diff affects an HTTP API contract, use [API design](../api-design/SKILL.md) to compare what existing callers send, receive, and can safely retry. Check behavior even when routes and schemas are unchanged.
 
 4. Review the change itself.
 Inspect the proposed change at two levels:
