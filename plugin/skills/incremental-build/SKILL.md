@@ -41,6 +41,7 @@ Already on a branch made for this work → stay on it.
 
 1. Read the task: Done when, Verify, Trace, Depends on, Files. Unclear → Blocked, with a question.
 2. Load [Engineering principles](../engineering-principles/SKILL.md) before changing code. Load each language skill that applies to the code and tests, including mixed changes. Use [Go](../go/SKILL.md) for Go, [Python](../python/SKILL.md) for Python, [Rust](../rust/SKILL.md) for Rust, and [TypeScript](../typescript/SKILL.md) for TypeScript or TSX. Use [telemetry](../telemetry/SKILL.md) when changing tracing.
+   For a new or changed HTTP API contract, use [API design](../api-design/SKILL.md) to check caller-visible behavior and select tests, including changes to defaults, permissions, or retries on existing routes.
 3. For an explicit test-first request or a bug with a focused test or executable reproduction, load [Focused TDD](../tdd/SKILL.md) before editing the production code. Follow it through the before-and-after check.
 4. Implement the code and tests using the repository's conventions. Change only what the task needs. Keep a "noticed but not touching" list for anything else.
 
